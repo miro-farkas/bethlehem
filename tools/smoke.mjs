@@ -20,7 +20,7 @@ mkdirSync(OUT, { recursive: true });
 const profile = mkdtempSync(join(tmpdir(), 'betlehem-smoke-'));
 const proc = spawn(BROWSER, [
   '--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`,
-  '--no-first-run', '--autoplay-policy=no-user-gesture-required', '--window-size=1600,900', 'about:blank',
+  '--no-first-run', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--window-size=1600,900', 'about:blank',
 ], { stdio: 'ignore' });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -93,6 +93,9 @@ try {
   await tap(560, 470);
   await waitScene('Story');
   await sleep(6500); await shot('01_journey_a');
+  const music = await js(`({ file: !!APP.music.source, box: !!APP.music.timer, failed: APP.music.failed, ctx: APP.music.ctx.state })`);
+  console.log('music:', JSON.stringify(music));
+  if (!music.file) problems.push('background music file is not playing: ' + JSON.stringify(music));
   await sleep(6000); await shot('01_journey_b');
 
   const times = { 1: [3500, 8000], 2: [4000, 10000], 3: [6000, 13000], 4: [5000, 15000], 5: [7000, 19000] };
