@@ -6,7 +6,7 @@
 export const MUSIC_FILE = 'assets/audio/music/silent-night.mp3';
 // Volume knobs (0–1). The music loops in every scene: a bit louder when nobody
 // is speaking, turned down while a narration line plays.
-const FILE_GAIN = 0.7;   // the recording vs. the music-box fallback (the mp3 is mastered loud)
+const FILE_GAIN = 0.8;   // the recording vs. the music-box fallback (the mp3 is mastered loud)
 const DUCK = 0.2;        // share of the music volume left while narration plays
 
 const N = n => 440 * Math.pow(2, (n - 69) / 12);
