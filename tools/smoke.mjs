@@ -92,10 +92,12 @@ try {
   // play button → chapter 1 with the intro line
   await tap(560, 470);
   await waitScene('Story');
-  await sleep(6500); await shot('01_journey_a');
-  const music = await js(`({ file: !!APP.music.source, box: !!APP.music.timer, failed: APP.music.failed, ctx: APP.music.ctx.state })`);
-  console.log('music:', JSON.stringify(music));
+  // the recording must start right after the tap, past its slow fade-in
+  const music = await js(`({ file: !!APP.music.source, from: +(APP.music.source?.loopStart ?? -1).toFixed(2), gain: +APP.music.master.gain.value.toFixed(3), ctx: APP.music.ctx.state })`);
+  console.log('music right after tap:', JSON.stringify(music));
   if (!music.file) problems.push('background music file is not playing: ' + JSON.stringify(music));
+  else if (music.from < 3 || music.from > 6) problems.push('music does not skip the fade-in: ' + JSON.stringify(music));
+  await sleep(6500); await shot('01_journey_a');
   await sleep(6000); await shot('01_journey_b');
 
   const times = { 1: [3500, 8000], 2: [4000, 10000], 3: [6000, 13000], 4: [5000, 15000], 5: [7000, 19000] };
@@ -135,6 +137,22 @@ try {
   }
   await sleep(500);
   await shot('09_explore_after_taps');
+
+  // home → title → play again must work (the title's buttons used to stay dead)
+  await tap(80, 80);
+  await waitScene('Title');
+  await sleep(1000);
+  await tap(560, 470);
+  await waitScene('Story');
+  const ch = await js(`APP.game.scene.getScene('Story').ch`);
+  if (ch !== 0) problems.push('replay from title started chapter ' + ch);
+  await sleep(1500); await shot('10_replay');
+  await tap(80, 80);
+  await waitScene('Title');
+  await sleep(800);
+  await tap(1510, 810); // explore button on the title screen
+  await waitScene('Explore');
+  console.log('replay from home: ok');
 } catch (e) {
   problems.push('smoke test failed: ' + e.message);
   await shot('zz_failure').catch(() => {});

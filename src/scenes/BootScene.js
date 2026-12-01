@@ -1,4 +1,5 @@
 import { W, H, FONT } from '../ui.js';
+import { MUSIC_FILE } from '../music.js';
 
 const IMAGES = [
   'bg_sky', 'bg_desert_sky', 'bg_far', 'bg_hill', 'bg_front', 'bg_road', 'bg_town', 'bg_field', 'bg_desert',
@@ -20,6 +21,8 @@ export class BootScene extends Phaser.Scene {
         .fillStyle(0xf5c542).fillRoundedRect(W / 2 - 300, H / 2, Math.max(24, 600 * p), 24, 12);
     });
     IMAGES.forEach(k => this.load.svg(k, `assets/img/${k}.svg`));
+    // background music: loaded and decoded here so it can start on the first tap
+    this.load.audio('music', MUSIC_FILE);
     // list of recorded voice files that exist (see tools/audio-list.mjs)
     this.load.json('voicelist', 'assets/audio/voice/list.json');
     this.load.on('loaderror', f => console.warn('missing asset', f.key));

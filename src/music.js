@@ -44,10 +44,9 @@ export class Music {
     this.level = 0.16;
     this.muted = false;
     this.playing = false;
-    this.buffer = null;     // decoded recording, once loaded
-    this.failed = false;    // recording unavailable → music box
+    this.game = game;
+    this.buffer = null;     // decoded recording (loaded by BootScene)
     this.source = null;
-    this.load(MUSIC_FILE);
     // Pause all sound while the app is in the background (phone locked, tab switched).
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.ctx.suspend?.();
@@ -55,47 +54,43 @@ export class Music {
     });
   }
 
-  load(url) {
-    fetch(url)
-      .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-      // callback form: older Safari has no promise-based decodeAudioData
-      .then(data => new Promise((ok, fail) => this.ctx.decodeAudioData(data, ok, fail)))
-      .then(buf => { this.buffer = buf; if (this.playing) this.playBackground(); })
-      .catch(e => {
-        console.warn('music file not available, using music box', e);
-        this.failed = true;
-        if (this.playing) this.playBackground();
-      });
-  }
-
   playBackground() {
     if (this.source || this.timer) return;
-    if (this.buffer) {
+    const buf = this.game.cache.audio.get('music');
+    if (typeof AudioBuffer !== 'undefined' && buf instanceof AudioBuffer) {
+      this.buffer = buf;
       const src = this.ctx.createBufferSource();
-      src.buffer = this.buffer;
+      src.buffer = buf;
       src.loop = true;
-      // skip the silence at both ends so the loop has only a short pause
-      const [a, b] = this.soundBounds(this.buffer);
-      src.loopStart = Math.max(0, a - 0.2);
-      src.loopEnd = Math.min(this.buffer.duration, b + 0.8);
+      // The recording swells in from silence for ~5 s: start (and loop back)
+      // where it is properly audible, and end the loop after its fade-out.
+      const [a, b] = this.soundBounds(buf);
+      src.loopStart = a;
+      src.loopEnd = b;
       const g = this.ctx.createGain();
       g.gain.value = FILE_GAIN;
       src.connect(g).connect(this.master);
-      src.start(this.ctx.currentTime + 0.1, src.loopStart);
+      src.start(this.ctx.currentTime + 0.05, a);
       this.source = src;
-    } else if (this.failed) {
+    } else {
+      // recording missing or not decodable: music box
       this.nextTime = this.ctx.currentTime + 0.2;
       this.loop();
     }
-    // otherwise still loading: load() starts it when ready
   }
 
+  // [start, end] in seconds: start where the loudness first comes within
+  // 12 dB of the average, end after the last bit that is not near-silent.
   soundBounds(buf) {
-    const d = buf.getChannelData(0), thr = 0.01;
-    let a = 0, b = d.length - 1;
-    while (a < b && Math.abs(d[a]) < thr) a++;
-    while (b > a && Math.abs(d[b]) < thr) b--;
-    return [a / buf.sampleRate, b / buf.sampleRate];
+    const d = buf.getChannelData(0), sr = buf.sampleRate, win = Math.round(sr * 0.05);
+    const rms = (i) => { let q = 0; for (let k = i; k < i + win; k++) q += d[k] * d[k]; return Math.sqrt(q / win); };
+    let total = 0;
+    for (let i = 0; i < d.length; i += 64) total += d[i] * d[i];
+    const avg = Math.sqrt(total / Math.ceil(d.length / 64));
+    let a = 0, b = d.length - win;
+    while (a < b && rms(a) < avg / 4) a += win;
+    while (b > a && rms(b) < avg / 30) b -= win;
+    return [Math.max(0, a - win * 2) / sr, Math.min(d.length, b + win * 4) / sr];
   }
 
   resume() { if (this.ctx.state !== 'running') this.ctx.resume(); }
@@ -122,7 +117,7 @@ export class Music {
     this.resume();
     if (this.playing) return;
     this.playing = true;
-    this.fade(this.muted ? 0 : this.level, 1.5);
+    this.fade(this.muted ? 0 : this.level, 0.3);
     this.playBackground();
   }
 

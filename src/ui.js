@@ -107,6 +107,9 @@ export function soundButton(scene, x = W - 80, y = 80) {
 export function fadeTo(scene, key, data) {
   if (scene._leaving) return;
   scene._leaving = true;
+  // Scene objects are reused: clear the flag once this scene has stopped,
+  // or its buttons would stay dead the next time it is shown.
+  scene.events.once('shutdown', () => { scene._leaving = false; });
   app().narrator.stop();
   scene.cameras.main.fadeOut(350, 7, 13, 46);
   scene.cameras.main.once('camerafadeoutcomplete', () => scene.scene.start(key, data));
