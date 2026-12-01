@@ -5,6 +5,10 @@ story about the birth of Jesus plus a scene where every figure can be tapped.
 No points, no failing. It runs in the phone's browser (PWA), with no install
 needed. Scan the QR code and play.
 
+**Play:** https://miro-farkas.github.io/bethlehem/
+
+<img src="docs/qr.png" alt="QR code for https://miro-farkas.github.io/bethlehem/" width="220">
+
 ## Modes
 - **Príbeh (Story):** 6 short narrated chapters with animations: the journey,
   the inn, the birth, the angel and shepherds, the three kings, and everyone
