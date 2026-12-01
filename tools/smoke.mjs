@@ -1,0 +1,143 @@
+// Headless smoke test: opens the app in headless Edge/Chrome over the DevTools
+// protocol (no npm packages needed), walks through every scene, saves
+// screenshots and reports console errors.
+//
+//   python -m http.server 8765        (in the project folder)
+//   node tools/smoke.mjs [url] [outDir]
+//
+// Set BROWSER to the browser binary if Edge is not in the default place.
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const URL_ = process.argv[2] || 'http://127.0.0.1:8765/';
+const OUT = process.argv[3] || 'screenshots';
+const BROWSER = process.env.BROWSER || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const PORT = 9333;
+mkdirSync(OUT, { recursive: true });
+
+const profile = mkdtempSync(join(tmpdir(), 'betlehem-smoke-'));
+const proc = spawn(BROWSER, [
+  '--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`,
+  '--no-first-run', '--autoplay-policy=no-user-gesture-required', '--window-size=1600,900', 'about:blank',
+], { stdio: 'ignore' });
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let targets;
+for (let i = 0; i < 50; i++) {
+  try { targets = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); break; } catch { await sleep(200); }
+}
+const page = targets.find(t => t.type === 'page');
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+await new Promise(r => ws.addEventListener('open', r, { once: true }));
+
+let id = 0;
+const waiting = new Map();
+const problems = [];
+ws.addEventListener('message', ev => {
+  const m = JSON.parse(ev.data);
+  if (m.id && waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id); return; }
+  if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning', 'assert'].includes(m.params.type)) {
+    problems.push(`console.${m.params.type}: ` + m.params.args.map(a => a.value ?? a.description).join(' '));
+  }
+  if (m.method === 'Runtime.exceptionThrown') {
+    const d = m.params.exceptionDetails;
+    problems.push('exception: ' + (d.exception?.description || d.text));
+  }
+  if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') {
+    problems.push(`log: ${m.params.entry.text} ${m.params.entry.url || ''}`);
+  }
+});
+const send = (method, params = {}) => new Promise(r => { const i = ++id; waiting.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const js = async expr => {
+  const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
+  if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description);
+  return r.result?.result?.value;
+};
+const shot = async name => {
+  const r = await send('Page.captureScreenshot', { format: 'png' });
+  writeFileSync(join(OUT, name + '.png'), Buffer.from(r.result.data, 'base64'));
+  console.log('saved', name);
+};
+const tap = async (x, y) => {
+  for (const type of ['mousePressed', 'mouseReleased']) {
+    await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+  }
+};
+const scene = () => js(`!window.APP ? "" : APP.game.scene.getScenes(true).map(s => s.sys.settings.key).join(',')`);
+const waitScene = async (key, ms = 20000) => {
+  for (let t = 0; t < ms; t += 200) { if ((await scene()) === key) return; await sleep(200); }
+  throw new Error(`scene ${key} never started (now: ${await scene()})`);
+};
+const subtitle = () => js(`(() => {
+  const s = APP.game.scene.getScenes(true)[0];
+  const c = s.children.list.find(o => o.type === 'Container' && o.depth === 200);
+  return c ? { alpha: +c.alpha.toFixed(2), text: c.list[1].text } : null;
+})()`);
+
+await send('Runtime.enable');
+await send('Log.enable');
+await send('Page.enable');
+await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
+await send('Page.navigate', { url: URL_ });
+
+try {
+  const t0 = Date.now();
+  await waitScene('Title');
+  console.log(`boot took ${Date.now() - t0} ms`);
+  await sleep(1200);
+  await shot('00_title');
+
+  // play button → chapter 1 with the intro line
+  await tap(560, 470);
+  await waitScene('Story');
+  await sleep(6500); await shot('01_journey_a');
+  await sleep(6000); await shot('01_journey_b');
+
+  const times = { 1: [3500, 8000], 2: [4000, 10000], 3: [6000, 13000], 4: [5000, 15000], 5: [7000, 19000] };
+  const names = { 1: 'inn', 2: 'birth', 3: 'shepherds', 4: 'kings', 5: 'manger' };
+  for (let ch = 1; ch <= 5; ch++) {
+    await tap(1510, 810); // next button
+    await sleep(300);
+    for (let t = 0; t < 20000; t += 200) { if ((await js(`APP.game.scene.getScene('Story').ch`)) === ch) break; await sleep(200); }
+    let last = 0;
+    for (const [i, t] of times[ch].entries()) {
+      await sleep(t - last); last = t;
+      await shot(`0${ch + 1}_${names[ch]}_${'ab'[i]}`);
+    }
+  }
+
+  // wait for the closing line, then the big button in the middle → explore
+  for (let t = 0; t < 20000; t += 250) { if (/dotknúť/.test((await subtitle())?.text || '')) break; await sleep(250); }
+  await sleep(1000);
+  await shot('06_manger_c');
+  await tap(800, 560);
+  await waitScene('Explore');
+  await sleep(1500); await shot('07_explore');
+
+  // tap two figures quickly one after the other: the second subtitle must stay visible
+  await tap(800, 740);   // baby Jesus
+  await sleep(1000);
+  await tap(1540, 700);  // camel
+  await sleep(1000);
+  const sub = await subtitle();
+  console.log('subtitle after quick taps:', JSON.stringify(sub));
+  if (!sub || sub.alpha < 0.9 || !/ťava/.test(sub.text)) problems.push('subtitle hidden after quick second tap: ' + JSON.stringify(sub));
+  await shot('08_explore_tap');
+
+  // every tappable figure
+  for (const [x, y] of [[255, 350], [690, 650], [912, 650], [800, 120], [250, 700], [1175, 720], [1295, 720], [1415, 720], [650, 640], [955, 640], [120, 830], [240, 590]]) {
+    await tap(x, y); await sleep(400);
+  }
+  await sleep(500);
+  await shot('09_explore_after_taps');
+} catch (e) {
+  problems.push('smoke test failed: ' + e.message);
+  await shot('zz_failure').catch(() => {});
+}
+
+console.log(problems.length ? '\nPROBLEMS:\n' + problems.join('\n') : '\nNo console errors.');
+ws.close();
+proc.kill();
+process.exit(problems.length ? 1 : 0);

@@ -27,6 +27,12 @@ python3 -m http.server 8000
 ```
 Open http://localhost:8000. For the PWA and offline mode, use HTTPS (GitHub Pages).
 
+## Smoke test
+With the local server running, `node tools/smoke.mjs` opens the app in headless
+Edge (set `BROWSER` for another Chromium browser), plays through the title, all
+six chapters and the explore scene, saves screenshots to `screenshots/` and
+fails on any console error.
+
 ## Children's recordings
 1. The texts and file names are in [`docs/nahravky.md`](docs/nahravky.md).
 2. Put the files into `assets/audio/voice/` (mp3), named for example `story_01_a.mp3`.

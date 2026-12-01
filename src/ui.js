@@ -82,6 +82,9 @@ export function subtitles(scene, y = 830, size = 38) {
   const off = app().narrator.on(text => {
     if (!scene.sys.isActive()) return;
     app().music.duck(!!text);
+    // A new line can start while the previous one is still fading out:
+    // drop the running fade, or it would hide the new subtitle.
+    scene.tweens.killTweensOf(c);
     if (!text) { scene.tweens.add({ targets: c, alpha: 0, duration: 250 }); return; }
     t.setText(text);
     const w = t.width + 60, h = t.height + 30;
