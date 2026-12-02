@@ -163,6 +163,10 @@ try {
 console.log(problems.length ? '\nPROBLEMS:\n' + problems.join('\n') : '\nNo console errors.');
 ws.close();
 // kill the whole browser process tree, or headless Edge helpers stay behind
-if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { stdio: 'ignore' });
+if (process.platform === 'win32') {
+  // Edge re-parents its helpers, so match every process using this test's profile.
+  const dir = profile.replace(/'/g, "''");
+  spawnSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like '*${dir}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`], { stdio: 'ignore' });
+}
 else proc.kill();
 process.exit(problems.length ? 1 : 0);
