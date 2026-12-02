@@ -99,7 +99,11 @@ try {
   console.log('music right after tap:', JSON.stringify(music));
   if (!music.file) problems.push('background music file is not playing: ' + JSON.stringify(music));
   else if (music.from < 3 || music.from > 6) problems.push('music does not skip the fade-in: ' + JSON.stringify(music));
-  await sleep(6500); await shot('01_journey_a');
+  await sleep(1500);
+  const voice = await js(`({ recorded: APP.game.cache.audio.exists('ui_vitaj'), playing: APP.narrator.sound?.key || null })`);
+  console.log('voice:', JSON.stringify(voice));
+  if (voice.recorded && voice.playing !== 'ui_vitaj') problems.push('recorded intro line is not playing: ' + JSON.stringify(voice));
+  await sleep(5000); await shot('01_journey_a');
   await sleep(6000); await shot('01_journey_b');
 
   const times = { 1: [3500, 8000], 2: [4000, 10000], 3: [6000, 13000], 4: [5000, 15000], 5: [7000, 19000] };
