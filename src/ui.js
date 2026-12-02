@@ -130,11 +130,14 @@ export function fadeTo(scene, key, data) {
 // Fullscreen of the whole page. Phaser's own fullscreen moves the canvas into
 // a new element, which on Android left the game too small after leaving it.
 export const fullscreen = {
-  // iPhone Safari has no fullscreen for web pages; an installed app already is.
-  supported: () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled)
-    && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches,
+  // iPhone Safari has no fullscreen for web pages.
+  supported: () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled),
   active: () => !!(document.fullscreenElement || document.webkitFullscreenElement),
+  // An installed app already runs fullscreen. (While the page itself is
+  // fullscreen this media query matches too, so only ask when not active.)
+  installed: () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches,
   enter() {
+    if (this.installed()) return;
     const el = document.documentElement;
     const req = el.requestFullscreen || el.webkitRequestFullscreen;
     try {
