@@ -1,6 +1,6 @@
 // Offline support: serve from cache, refresh in the background.
 // Bump VERSION when releasing so old caches are dropped.
-const VERSION = 'betlehem-v2';
+const VERSION = 'betlehem-v3';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'lib/phaser.min.js', 'src/main.js'];
 
 self.addEventListener('install', e => {

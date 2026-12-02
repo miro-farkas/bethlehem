@@ -23,7 +23,7 @@ export class TitleScene extends Phaser.Scene {
     this.add.image(W / 2, H / 2, 'bg_front');
     img(this, 150, 850, 'ovecka', 0.7);
     img(this, 270, 860, 'ovecka', 0.55, true);
-    img(this, 1500, 870, 'ovecka', 0.55, true);
+    img(this, 1360, 872, 'ovecka', 0.55, true); // clear of the explore button
 
     this.add.text(560, 190, TITLE, {
       fontFamily: FONT, fontSize: '110px', fontStyle: 'bold', color: '#ffe08a', stroke: '#3a2a6e', strokeThickness: 10,

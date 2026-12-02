@@ -119,7 +119,14 @@ try {
   for (let t = 0; t < 20000; t += 250) { if (/dotknúť/.test((await subtitle())?.text || '')) break; await sleep(250); }
   await sleep(1000);
   await shot('06_manger_c');
-  await tap(800, 560);
+  // the closing line says the figures can be touched: they must react right here
+  await tap(800, 750); // baby Jesus
+  await sleep(800);
+  const lastTap = await subtitle();
+  console.log('tap on last chapter:', JSON.stringify(lastTap));
+  if (!/Ježiško/.test(lastTap?.text || '') || lastTap.alpha < 0.9) problems.push('figures not tappable on the last chapter: ' + JSON.stringify(lastTap));
+  await shot('06_manger_d_tap');
+  await tap(1510, 810); // button to the explore scene
   await waitScene('Explore');
   await sleep(1500); await shot('07_explore');
 
@@ -134,7 +141,7 @@ try {
   await shot('08_explore_tap');
 
   // every tappable figure
-  for (const [x, y] of [[255, 350], [690, 650], [912, 650], [800, 120], [250, 700], [1175, 720], [1295, 720], [1415, 720], [650, 640], [955, 640], [120, 830], [240, 590]]) {
+  for (const [x, y] of [[255, 350], [690, 650], [912, 650], [800, 120], [250, 700], [1175, 720], [1295, 720], [1415, 720], [650, 640], [955, 640], [195, 855], [240, 590]]) {
     await tap(x, y); await sleep(400);
   }
   await sleep(500);

@@ -1,5 +1,5 @@
 import { W, H, FONT, app, addSky, addStar, img, button, sparkles, bob, hop, subtitles, soundButton, fadeTo, callToAction } from '../ui.js';
-import { buildNativity } from '../nativity.js';
+import { buildNativity, makeTappable } from '../nativity.js';
 
 // Each chapter: lines to narrate + build(scene) returning hooks per line id.
 const CHAPTERS = [
@@ -49,7 +49,7 @@ const CHAPTERS = [
       const star = sc.add.container(0, 0).setAlpha(0);
       const st = addStar(sc, 800, 110, 0.8); star.add([st.glow, st.star]);
       const light = sc.add.image(800, 640, 'svetlo').setScale(2.2).setAlpha(0.3);
-      sc.add.image(800, 800, 'mastal').setOrigin(0.5, 1);
+      sc.add.image(800, 800, 'mastal').setOrigin(0.5, 1).setScale(1.2, 1); // wide enough for the ox and donkey
       img(sc, 595, 760, 'volcek', 0.55, true);
       img(sc, 1005, 760, 'oslik', 0.55, true);
       const maria = img(sc, 708, 800, 'maria', 0.9);
@@ -122,6 +122,7 @@ const CHAPTERS = [
     lines: ['story_06_a', 'story_06_b', 'story_06_c', 'story_06_d'],
     build(sc) {
       const s = buildNativity(sc);
+      sc.nativity = s; // figures become tappable when the chapter ends
       const left = [s.pastier1, s.pastier2, s.ovecka1, s.ovecka2];
       const right = [s.melichar, s.gaspar, s.baltazar, s.tava];
       left.forEach(t => { t._x = t.x; t.x -= 700; });
@@ -142,6 +143,7 @@ const CHAPTERS = [
             shadow: { offsetX: 0, offsetY: 6, color: '#000', blur: 12, fill: true },
           }).setOrigin(0.5).setScale(0).setDepth(80);
           sc.tweens.add({ targets: t, scale: 1, duration: 700, ease: 'Back.out' });
+          sc.greeting = t;
         },
       };
     },
@@ -185,8 +187,11 @@ export class StoryScene extends Phaser.Scene {
     }
     if (!this.sys.isActive()) return;
     if (last) {
-      next.setPosition(W / 2, 560).setScale(1.3);
-      callToAction(this, next, 1.1);
+      // "Now you can touch every figure": make that true right here.
+      makeTappable(this, this.nativity, () => {
+        if (this.greeting) { this.tweens.add({ targets: this.greeting, alpha: 0, duration: 400 }); this.greeting = null; }
+      });
+      callToAction(this, next);
       await n.say('ui_preskumaj');
     } else {
       callToAction(this, next);
