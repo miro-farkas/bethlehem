@@ -58,7 +58,8 @@ export class Narrator {
         resolve(ok);
       };
       this.pending = finish;
-      const fallbackMs = Math.max(2200, text.length * 80);
+      // no voice: keep the caption up about as long as a quick reader needs
+      const fallbackMs = Math.max(1800, text.length * 55);
 
       if (this.hasRecording(id) && !this.muted) {
         this.sound = this.game.sound.add(id);
@@ -76,7 +77,7 @@ export class Narrator {
         speechSynthesis.cancel();
         speechSynthesis.speak(u);
         // Safety net: some browsers never fire onend.
-        this.timer = setTimeout(() => finish(true), text.length * 130 + 4000);
+        this.timer = setTimeout(() => finish(true), text.length * 110 + 1500);
       } else {
         this.timer = setTimeout(() => finish(true), fallbackMs);
       }

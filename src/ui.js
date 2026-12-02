@@ -43,6 +43,18 @@ export function pulse(scene, target, amount = 1.12) {
   return scene.tweens.add({ targets: target, scale: s * amount, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
 }
 
+// The chapter is over: make the button impossible to miss. It pulses, glows
+// and throws a few sparkles every couple of seconds until it is tapped.
+export function callToAction(scene, b, amount = 1.2) {
+  app().music.chime();
+  const ring = scene.add.image(b.x, b.y, 'ziara').setScale(b.scale * 0.6).setDepth(b.depth - 1).setAlpha(0);
+  scene.tweens.add({ targets: ring, alpha: 1, scale: b.scale * 1.1, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+  pulse(scene, b, amount);
+  const burst = () => sparkles(scene, b.x, b.y, 8, 90);
+  burst();
+  scene.time.addEvent({ delay: 2000, loop: true, callback: burst });
+}
+
 export function sparkles(scene, x, y, n = 10, spread = 120) {
   for (let i = 0; i < n; i++) {
     const s = scene.add.image(x, y, 'iskra').setScale(0.3 + Math.random() * 0.5).setDepth(90).setAlpha(1);

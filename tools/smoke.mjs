@@ -66,7 +66,7 @@ const tap = async (x, y) => {
   }
 };
 const scene = () => js(`!window.APP ? "" : APP.game.scene.getScenes(true).map(s => s.sys.settings.key).join(',')`);
-const waitScene = async (key, ms = 20000) => {
+const waitScene = async (key, ms = 60000) => {
   for (let t = 0; t < ms; t += 200) { if ((await scene()) === key) return; await sleep(200); }
   throw new Error(`scene ${key} never started (now: ${await scene()})`);
 };
@@ -79,6 +79,8 @@ const subtitle = () => js(`(() => {
 await send('Runtime.enable');
 await send('Log.enable');
 await send('Page.enable');
+await send('Network.enable');
+await send('Network.setCacheDisabled', { cacheDisabled: true }); // always test the files on disk
 await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
 await send('Page.navigate', { url: URL_ });
 

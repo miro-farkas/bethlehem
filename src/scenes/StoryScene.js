@@ -1,4 +1,4 @@
-import { W, H, FONT, app, addSky, addStar, img, button, pulse, sparkles, bob, hop, subtitles, soundButton, fadeTo } from '../ui.js';
+import { W, H, FONT, app, addSky, addStar, img, button, sparkles, bob, hop, subtitles, soundButton, fadeTo, callToAction } from '../ui.js';
 import { buildNativity } from '../nativity.js';
 
 // Each chapter: lines to narrate + build(scene) returning hooks per line id.
@@ -13,7 +13,7 @@ const CHAPTERS = [
       const walkers = [om, jz];
       walkers.forEach((w, i) => sc.tweens.add({ targets: w, y: w.y - 8, duration: 260, yoyo: true, repeat: -1, delay: i * 130 }));
       return {
-        story_01_a: () => sc.tweens.add({ targets: walkers, x: '+=900', duration: 9000, ease: 'Sine.out' }),
+        story_01_a: () => sc.tweens.add({ targets: walkers, x: '+=900', duration: 6000, ease: 'Sine.out' }),
         story_01_b: () => sparkles(sc, om.x + 30, om.y - 230, 12),
       };
     },
@@ -50,12 +50,12 @@ const CHAPTERS = [
       const st = addStar(sc, 800, 110, 0.8); star.add([st.glow, st.star]);
       const light = sc.add.image(800, 640, 'svetlo').setScale(2.2).setAlpha(0.3);
       sc.add.image(800, 800, 'mastal').setOrigin(0.5, 1);
-      img(sc, 640, 715, 'volcek', 0.55, true);
-      img(sc, 965, 715, 'oslik', 0.55, true);
-      const maria = img(sc, 685, 800, 'maria', 0.9);
-      const jasle = img(sc, 800, 803, 'jasle', 0.88);
-      const jezisko = img(sc, 800, 803, 'jezisko', 0.88).setAlpha(0);
-      img(sc, 918, 800, 'jozef', 0.9);
+      img(sc, 595, 760, 'volcek', 0.55, true);
+      img(sc, 1005, 760, 'oslik', 0.55, true);
+      const maria = img(sc, 708, 800, 'maria', 0.9);
+      const jasle = img(sc, 800, 803, 'jasle', 0.82);
+      const jezisko = img(sc, 800, 803, 'jezisko', 0.82).setAlpha(0);
+      img(sc, 893, 800, 'jozef', 0.9);
       sc.add.image(W / 2, H / 2 + 40, 'bg_front');
       return {
         story_03_b: () => {
@@ -114,7 +114,7 @@ const CHAPTERS = [
       kings.forEach((k, i) => sc.tweens.add({ targets: k, y: k.y - 6, duration: 340, yoyo: true, repeat: -1, delay: i * 120 }));
       return {
         story_05_a: () => { sparkles(sc, 1350, 140, 18, 200); app().music.chime(); sc.tweens.add({ targets: st.star, angle: 360, duration: 2000 }); },
-        story_05_b: () => sc.tweens.add({ targets: kings, x: '+=1150', duration: 11000, ease: 'Sine.out' }),
+        story_05_b: () => sc.tweens.add({ targets: kings, x: '+=1150', duration: 7000, ease: 'Sine.out' }),
       };
     },
   },
@@ -128,7 +128,7 @@ const CHAPTERS = [
       right.forEach(t => { t._x = t.x; t.x += 700; });
       return {
         story_06_a: () => {
-          [...left, ...right].forEach((t, i) => sc.tweens.add({ targets: t, x: t._x, duration: 3500, delay: (i % 4) * 200, ease: 'Sine.out' }));
+          [...left, ...right].forEach((t, i) => sc.tweens.add({ targets: t, x: t._x, duration: 2500, delay: (i % 4) * 200, ease: 'Sine.out' }));
           sparkles(sc, 800, 120, 14, 180);
         },
         story_06_b: () => [s.melichar, s.gaspar, s.baltazar].forEach((k, i) =>
@@ -175,21 +175,21 @@ export class StoryScene extends Phaser.Scene {
 
   async run(chapter, hooks, next, last) {
     const n = app().narrator;
-    await new Promise(r => this.time.delayedCall(600, r));
+    await new Promise(r => this.time.delayedCall(300, r));
     if (this.intro && !(await n.say('ui_vitaj'))) return;
     for (const id of chapter.lines) {
       if (!this.sys.isActive()) return;
       hooks[id]?.();
       if (!(await n.say(id, { silentText: id === 'story_06_d' }))) return;
-      await new Promise(r => this.time.delayedCall(350, r));
+      await new Promise(r => this.time.delayedCall(150, r));
     }
     if (!this.sys.isActive()) return;
     if (last) {
       next.setPosition(W / 2, 560).setScale(1.3);
-      pulse(this, next, 1.1);
+      callToAction(this, next, 1.1);
       await n.say('ui_preskumaj');
     } else {
-      pulse(this, next, 1.15);
+      callToAction(this, next);
     }
   }
 }

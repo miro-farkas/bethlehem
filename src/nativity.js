@@ -16,11 +16,12 @@ export function buildNativity(scene) {
   scene.tweens.add({ targets: s.svetlo, alpha: 0.7, duration: 2200, yoyo: true, repeat: -1 });
   scene.add.image(800, 775, 'mastal').setOrigin(0.5, 1).setScale(0.95);
 
-  s.volcek = img(scene, 650, 700, 'volcek', 0.5, true);
-  s.oslik = img(scene, 955, 700, 'oslik', 0.5, true);
-  s.maria = img(scene, 690, 775, 'maria', 0.8);
-  s.jezisko = img(scene, 800, 778, 'jezisko', 0.8);
-  s.jozef = img(scene, 912, 775, 'jozef', 0.8);
+  // ox and donkey stand at the sides so Mary and Joseph don't hide them
+  s.volcek = img(scene, 610, 735, 'volcek', 0.5, true);
+  s.oslik = img(scene, 992, 735, 'oslik', 0.5, true);
+  s.maria = img(scene, 712, 775, 'maria', 0.8);
+  s.jezisko = img(scene, 800, 778, 'jezisko', 0.75);
+  s.jozef = img(scene, 890, 775, 'jozef', 0.8);
 
   s.anjel = img(scene, 255, 430, 'anjel', 0.75);
   bob(scene, s.anjel, 14, 1800);
