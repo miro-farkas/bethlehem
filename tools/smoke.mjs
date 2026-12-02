@@ -6,7 +6,7 @@
 //   node tools/smoke.mjs [url] [outDir]
 //
 // Set BROWSER to the browser binary if Edge is not in the default place.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -162,5 +162,7 @@ try {
 
 console.log(problems.length ? '\nPROBLEMS:\n' + problems.join('\n') : '\nNo console errors.');
 ws.close();
-proc.kill();
+// kill the whole browser process tree, or headless Edge helpers stay behind
+if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { stdio: 'ignore' });
+else proc.kill();
 process.exit(problems.length ? 1 : 0);
