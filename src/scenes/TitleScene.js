@@ -1,4 +1,4 @@
-import { W, H, FONT, app, addSky, addStar, img, button, pulse, soundButton, fadeTo } from '../ui.js';
+import { W, H, FONT, app, addSky, addStar, img, button, pulse, soundButton, fadeTo, fullscreen, doubleTapFullscreen } from '../ui.js';
 import { TITLE } from '../texts.js';
 
 export class TitleScene extends Phaser.Scene {
@@ -32,12 +32,14 @@ export class TitleScene extends Phaser.Scene {
 
     const play = button(this, 'btn_play', 560, 470, () => {
       app().unlock();
-      try { if (!this.scale.isFullscreen && /Android/i.test(navigator.userAgent)) this.scale.startFullscreen(); } catch (e) { /* ignore */ }
+      // on Android phones go fullscreen with the first tap, so the browser bars don't eat the picture
+      if (/Android/i.test(navigator.userAgent) && fullscreen.supported() && !fullscreen.active()) fullscreen.enter();
       fadeTo(this, 'Story', { ch: 0, intro: true });
     }, 1);
     pulse(this, play, 1.08);
 
     button(this, 'btn_scene', W - 90, H - 90, () => { app().unlock(); fadeTo(this, 'Explore', { intro: true }); }, 0.75);
     soundButton(this);
+    doubleTapFullscreen(this);
   }
 }

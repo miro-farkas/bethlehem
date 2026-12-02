@@ -126,3 +126,41 @@ export function fadeTo(scene, key, data) {
   scene.cameras.main.fadeOut(350, 7, 13, 46);
   scene.cameras.main.once('camerafadeoutcomplete', () => scene.scene.start(key, data));
 }
+
+// Fullscreen of the whole page. Phaser's own fullscreen moves the canvas into
+// a new element, which on Android left the game too small after leaving it.
+export const fullscreen = {
+  // iPhone Safari has no fullscreen for web pages; an installed app already is.
+  supported: () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled)
+    && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches,
+  active: () => !!(document.fullscreenElement || document.webkitFullscreenElement),
+  enter() {
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    try {
+      Promise.resolve(req?.call(el, { navigationUI: 'hide' }))
+        .then(() => screen.orientation?.lock?.('landscape'))
+        .catch(() => { /* not allowed: stay as we are */ });
+    } catch (e) { /* ignore */ }
+  },
+  exit() {
+    const ex = document.exitFullscreen || document.webkitExitFullscreen;
+    try { Promise.resolve(ex?.call(document)).catch(() => {}); } catch (e) { /* ignore */ }
+  },
+  toggle() { this.active() ? this.exit() : this.enter(); },
+};
+
+// Double tap (or double click) on an empty spot toggles fullscreen. Taps on
+// figures and buttons never count, so playing doesn't switch it by accident.
+export function doubleTapFullscreen(scene) {
+  if (!fullscreen.supported()) return;
+  let last = null;
+  scene.input.on('pointerdown', (p, over) => {
+    if (over.length) { last = null; return; }
+    const now = scene.time.now;
+    if (last && now - last.t < 350 && Math.hypot(p.x - last.x, p.y - last.y) < 60) {
+      last = null;
+      fullscreen.toggle();
+    } else last = { t: now, x: p.x, y: p.y };
+  });
+}

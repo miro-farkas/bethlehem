@@ -45,6 +45,14 @@ game.events.once('ready', () => {
   APP.setMuted(muted);
 });
 
+// Re-fit the picture whenever the screen size changes: entering or leaving
+// fullscreen, rotating, or the browser bars appearing. Browsers report the
+// final size a moment late, so fit again a few times.
+const refit = () => [0, 150, 400, 800].forEach(ms => setTimeout(() => game.scale.refresh(), ms));
+['resize', 'orientationchange'].forEach(e => window.addEventListener(e, refit));
+['fullscreenchange', 'webkitfullscreenchange'].forEach(e => document.addEventListener(e, refit));
+window.visualViewport?.addEventListener('resize', refit);
+
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
 }

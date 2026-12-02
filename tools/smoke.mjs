@@ -91,6 +91,29 @@ try {
   await sleep(1200);
   await shot('00_title');
 
+  // double tap on an empty spot asks for fullscreen (headless browsers refuse
+  // the request itself, so count the requests), a single tap doesn't
+  await js(`window._fsReq = 0; const _r = Element.prototype.requestFullscreen;
+    Element.prototype.requestFullscreen = function (...a) { _fsReq++; return _r.apply(this, a); }; 1`);
+  await tap(800, 60); await sleep(600);
+  const single = await js('_fsReq');
+  await tap(800, 60); await sleep(120); await tap(800, 60); await sleep(300);
+  const double = await js('_fsReq') - single;
+  console.log('fullscreen requests: single tap', single, 'double tap', double);
+  if (single !== 0) problems.push('a single tap asked for fullscreen');
+  if (double !== 1) problems.push('double tap did not ask for fullscreen');
+  // the picture must fit the screen again after the screen size changes (leaving fullscreen)
+  const fit = () => js(`(() => { const r = APP.game.canvas.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)].join('x'); })()`);
+  const before = await fit();
+  await send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 600, deviceScaleFactor: 1, mobile: false });
+  await sleep(1200);
+  const small = await fit();
+  await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
+  await sleep(1200);
+  const after = await fit();
+  console.log('re-fit:', before, '->', small, '->', after);
+  if (after !== before) problems.push(`picture did not re-fit after a size change: ${before} -> ${after}`);
+
   // play button → chapter 1 with the intro line
   await tap(560, 470);
   await waitScene('Story');
