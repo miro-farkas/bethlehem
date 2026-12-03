@@ -26,6 +26,9 @@ needed. Scan the QR code and play.
 - Narration (`src/narrator.js`): plays `assets/audio/voice/<id>.mp3` if it was
   recorded; otherwise the phone's Slovak text-to-speech voice reads the line;
   if neither is available, only the subtitle is shown.
+- Animal sounds (sheep, donkey, ox): real recordings from Wikimedia Commons,
+  see [`assets/audio/voice/CREDITS.md`](assets/audio/voice/CREDITS.md) for
+  authors and licenses (the ox: "Single Cow Moo" by MichaeltheFox8621, CC BY-SA 4.0).
 - Offline: service worker `sw.js` (bump `VERSION` on every release).
 
 ## Run locally
