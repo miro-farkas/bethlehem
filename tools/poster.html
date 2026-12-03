@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- A4 poster: the title screen with the QR code in place of the Play button.
+     Rendered to PDF and PNG by tools/poster.mjs. -->
+<html lang="sk"><head><meta charset="utf-8"><title>Betlehem plagát</title>
+<style>
+  @page { size: 297mm 210mm; margin: 0; }
+  html, body { margin: 0; background: #070d2e; }
+  /* the game is 1600 x 900; A4 landscape at that width is 1131 tall, so extra sky goes on top */
+  #page { position: relative; width: 1600px; height: 1131px; overflow: hidden; background: #070d2e; transform-origin: 0 0; }
+  #page > * { position: absolute; }
+  .t { font-family: "Trebuchet MS", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-weight: bold;
+       white-space: pre; text-align: center; transform: translate(-50%, -50%); paint-order: stroke fill; }
+  @media print { #page { zoom: 0.70157; } }
+  .star { border-radius: 50%; background: #fff8dc; transform: translate(-50%, -50%); }
+</style></head>
+<body><div id="page"></div>
+<script>
+const OFF = 1131 - 900, page = document.getElementById('page');
+const add = (html, css) => { const d = document.createElement('div'); d.innerHTML = html; const e = d.firstChild; Object.assign(e.style, css); page.appendChild(e); return e; };
+const SIZE = {};
+const load = k => new Promise(r => { const i = new Image(); i.onload = () => { SIZE[k] = [i.naturalWidth, i.naturalHeight]; r(); }; i.src = `../assets/img/${k}.svg`; });
+// image at game position (x, y) with Phaser's origin and scale
+function img(k, x, y, { ox = 0.5, oy = 1, sx = 1, sy = sx, flip = false, tint = null } = {}) {
+  const [w, h] = SIZE[k], W = w * sx, H = h * sy;
+  const css = { left: x - W * ox + 'px', top: y + OFF - H * oy + 'px', width: W + 'px', height: H + 'px', transform: flip ? 'scaleX(-1)' : '' };
+  if (tint) return add('<div></div>', { ...css, background: tint, webkitMaskImage: `url(../assets/img/${k}.svg)`, maskImage: `url(../assets/img/${k}.svg)`, maskSize: '100% 100%', webkitMaskSize: '100% 100%' });
+  return add(`<img src="../assets/img/${k}.svg">`, css);
+}
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function stars(seed, n, y0, maxY) {
+  const r = rng(seed);
+  for (let i = 0; i < n; i++) {
+    const x = r() * 1600, y = r() * maxY, rad = [1.2, 1.6, 2, 2.6][Math.floor(r() * 4)], a = 0.5 + r() * 0.5;
+    r(); r(); // the game's twinkle tween uses two more numbers
+    add('<div class="star"></div>', { left: x + 'px', top: y0 + y + 'px', width: rad * 2 + 'px', height: rad * 2 + 'px', opacity: a });
+  }
+}
+(async () => {
+  const keys = ['bg_sky', 'luc', 'ziara', 'hviezda', 'bg_far', 'tava_melichar', 'tava_gaspar', 'tava_baltazar', 'bg_hill', 'svetlo', 'palma', 'mastal', 'maria', 'jezisko', 'jozef', 'bg_front', 'ovecka'];
+  await Promise.all(keys.map(load));
+  img('bg_sky', 800, 450, { oy: 0.5 });
+  stars(31, 26, 0, OFF);          // extra sky above the game picture
+  stars(7, 90, OFF, 560);         // the title screen's own stars
+  img('luc', 1200, 190, { oy: 0, sx: 1, sy: 0.9 });
+  img('ziara', 1200, 160, { oy: 0.5, sx: 0.6 });
+  img('hviezda', 1200, 160, { oy: 0.4, sx: 0.75 });
+  img('bg_far', 800, 450, { oy: 0.5 });
+  [[430, 668, 'tava_melichar'], [530, 663, 'tava_gaspar'], [625, 667, 'tava_baltazar']].forEach(([x, y, k]) => img(k, x, y, { sx: 0.32, tint: '#161c45' }));
+  img('bg_hill', 800, 450, { oy: 0.5 });
+  img('svetlo', 1200, 650, { oy: 0.5, sx: 1.6 });
+  img('palma', 960, 720, { sx: 0.75 });
+  img('palma', 1470, 720, { sx: 0.85, flip: true });
+  img('mastal', 1200, 718, { sx: 0.6 });
+  img('maria', 1125, 716, { sx: 0.5 });
+  img('jezisko', 1200, 718, { sx: 0.5 });
+  img('jozef', 1272, 716, { sx: 0.5 });
+  img('bg_front', 800, 450, { oy: 0.5 });
+  img('ovecka', 150, 850, { sx: 0.7 });
+  img('ovecka', 270, 860, { sx: 0.55, flip: true });
+  img('ovecka', 1180, 868, { sx: 0.55, flip: true });
+  add('<div class="t">Betlehem</div>', { left: '380px', top: 290 + OFF + 'px', fontSize: '110px', color: '#ffe08a',
+    webkitTextStroke: '10px #3a2a6e', textShadow: '0 6px 12px #000' });
+  add('<div class="t">Pre všetky sovičky v škôlke\nvytvorila Alicka s rodinou</div>', { left: '380px', top: 400 + OFF + 'px', fontSize: '40px',
+    lineHeight: '50px', color: '#fff', webkitTextStroke: '6px #3a2a6e', textShadow: '0 3px 8px #000' });
+  // the QR code where the Play button is
+  add('<div><img src="../docs/qr.png" style="width:100%;height:100%;display:block;image-rendering:pixelated"></div>', {
+    left: 810 - 135 + 'px', top: 350 + OFF - 135 + 'px', width: '246px', height: '246px', padding: '12px', background: '#fff',
+    borderRadius: '24px', boxShadow: '0 0 0 8px #f0b43c, 0 0 40px 10px rgba(255, 210, 120, .55)' });
+  add('<div>© 2026 Alica&amp;Pauli family</div>', { right: '14px', bottom: '8px', color: '#fff', opacity: 0.5, fontSize: '22px',
+    fontFamily: '"Segoe Script", "Snell Roundhand", "Dancing Script", "Brush Script MT", cursive' });
+  await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => (i.onload = i.onerror = r))));
+  await document.fonts.ready;
+  document.body.dataset.ready = '1';
+})();
+</script></body></html>
