@@ -29,6 +29,10 @@ export class TitleScene extends Phaser.Scene {
       fontFamily: FONT, fontSize: '110px', fontStyle: 'bold', color: '#ffe08a', stroke: '#3a2a6e', strokeThickness: 10,
       shadow: { offsetX: 0, offsetY: 6, color: '#000', blur: 12, fill: true },
     }).setOrigin(0.5);
+    this.add.text(560, 300, 'Pre všetky sovičky v škôlke\nvytvorila Alicka s rodinou', {
+      fontFamily: FONT, fontSize: '40px', fontStyle: 'bold', color: '#fff3c4', align: 'center', lineSpacing: 4,
+      stroke: '#3a2a6e', strokeThickness: 6, shadow: { offsetX: 0, offsetY: 3, color: '#000', blur: 8, fill: true },
+    }).setOrigin(0.5);
 
     const play = button(this, 'btn_play', 560, 470, () => {
       app().unlock();
