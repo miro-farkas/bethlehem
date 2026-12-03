@@ -38,6 +38,12 @@ function stars(seed, n, y0, maxY) {
 (async () => {
   const keys = ['bg_sky', 'luc', 'ziara', 'hviezda', 'bg_far', 'tava_melichar', 'tava_gaspar', 'tava_baltazar', 'bg_hill', 'svetlo', 'palma', 'mastal', 'maria', 'jezisko', 'jozef', 'bg_front', 'ovecka'];
   await Promise.all(keys.map(load));
+  // texts straight from the app's source, so the poster always matches it
+  const src = async f => (await fetch('../src/' + f, { cache: 'no-store' })).text();
+  const unq = s => JSON.parse('"' + s.replace(/"/g, '\\"') + '"');
+  const mark = unq((await src('ui.js')).match(/'(©[^']*)'/)[1]);
+  const dedication = unq((await src('scenes/TitleScene.js')).match(/add\.text\(380, 400, '([^']*)'/)[1]);
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   img('bg_sky', 800, 450, { oy: 0.5 });
   stars(31, 26, 0, OFF);          // extra sky above the game picture
   stars(7, 90, OFF, 560);         // the title screen's own stars
@@ -66,7 +72,7 @@ function stars(seed, n, y0, maxY) {
   add('<div><img src="../docs/qr.png" style="width:100%;height:100%;display:block;image-rendering:pixelated"></div>', {
     left: 810 - 135 + 'px', top: 350 + OFF - 135 + 'px', width: '246px', height: '246px', padding: '12px', background: '#fff',
     borderRadius: '24px', boxShadow: '0 0 0 8px #f0b43c, 0 0 40px 10px rgba(255, 210, 120, .55)' });
-  add('<div>© 2026 Alica&amp;Pauli family</div>', { right: '14px', bottom: '8px', color: '#fff', opacity: 0.5, fontSize: '22px',
+  add(`<div>${esc(mark)}</div>`, { right: '14px', bottom: '8px', color: '#fff', opacity: 0.5, fontSize: '22px',
     fontFamily: '"Segoe Script", "Snell Roundhand", "Dancing Script", "Brush Script MT", cursive' });
   await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => (i.onload = i.onerror = r))));
   await document.fonts.ready;

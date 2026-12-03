@@ -170,9 +170,9 @@ export function doubleTapFullscreen(scene) {
 
 // Small copyright line in the bottom-right corner of every screen.
 export function watermark(scene) {
-  return scene.add.text(W - 14, H - 8, '© 2026 Alica&Pauli family', {
+  return scene.add.text(W - 14, H - 8, '© 2026 Farkas family', {
     // handwriting fonts the phones already have: Windows, iPhone/Mac, Android
     fontFamily: '"Segoe Script", "Snell Roundhand", "Dancing Script", "Brush Script MT", cursive',
-    fontSize: '22px', color: '#ffffff',
+    fontSize: '20px', color: '#ffffff',
   }).setOrigin(1, 1).setAlpha(0.5).setDepth(300);
 }
