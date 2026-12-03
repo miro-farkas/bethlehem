@@ -1,4 +1,4 @@
-import { W, H, FONT, app, addSky, addStar, img, button, sparkles, bob, hop, subtitles, soundButton, fadeTo, callToAction, doubleTapFullscreen } from '../ui.js';
+import { W, H, FONT, app, addSky, addStar, img, button, sparkles, bob, hop, subtitles, soundButton, fadeTo, callToAction, doubleTapFullscreen, watermark } from '../ui.js';
 import { buildNativity, makeTappable } from '../nativity.js';
 
 // Each chapter: lines to narrate + build(scene) returning hooks per line id.
@@ -165,6 +165,7 @@ export class StoryScene extends Phaser.Scene {
     button(this, 'btn_home', 80, 80, () => fadeTo(this, 'Title'), 0.7);
     soundButton(this);
     doubleTapFullscreen(this);
+    watermark(this);
     // chapter dots
     CHAPTERS.forEach((_, i) => this.add.circle(W / 2 - (CHAPTERS.length - 1) * 22 + i * 44, 50, i === this.ch ? 12 : 8,
       i === this.ch ? 0xffe08a : 0xffffff, i === this.ch ? 1 : 0.4).setDepth(100));

@@ -167,3 +167,10 @@ export function doubleTapFullscreen(scene) {
     } else last = { t: now, x: p.x, y: p.y };
   });
 }
+
+// Small copyright line in the bottom-right corner of every screen.
+export function watermark(scene) {
+  return scene.add.text(W - 14, H - 8, '© 2026 Alice&Pauli family', {
+    fontFamily: FONT, fontSize: '18px', color: '#ffffff',
+  }).setOrigin(1, 1).setAlpha(0.45).setDepth(300);
+}

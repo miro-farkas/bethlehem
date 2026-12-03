@@ -1,4 +1,4 @@
-import { W, H, app, button, sparkles, subtitles, soundButton, fadeTo, doubleTapFullscreen } from '../ui.js';
+import { W, H, app, button, sparkles, subtitles, soundButton, fadeTo, doubleTapFullscreen, watermark } from '../ui.js';
 import { buildNativity, makeTappable } from '../nativity.js';
 
 export class ExploreScene extends Phaser.Scene {
@@ -28,6 +28,7 @@ export class ExploreScene extends Phaser.Scene {
     button(this, 'btn_story', W - 190, 80, () => fadeTo(this, 'Story', { ch: 0 }), 0.7);
     soundButton(this);
     doubleTapFullscreen(this);
+    watermark(this);
 
     if (this.intro) this.time.delayedCall(700, () => n.say('ui_preskumaj'));
     void H;

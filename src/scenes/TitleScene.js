@@ -1,4 +1,4 @@
-import { W, H, FONT, app, addSky, addStar, img, button, pulse, soundButton, fadeTo, fullscreen, doubleTapFullscreen } from '../ui.js';
+import { W, H, FONT, app, addSky, addStar, img, button, pulse, soundButton, fadeTo, fullscreen, doubleTapFullscreen, watermark } from '../ui.js';
 import { TITLE } from '../texts.js';
 
 export class TitleScene extends Phaser.Scene {
@@ -45,5 +45,6 @@ export class TitleScene extends Phaser.Scene {
     button(this, 'btn_scene', W - 90, H - 90, () => { app().unlock(); fadeTo(this, 'Explore', { intro: true }); }, 0.75);
     soundButton(this);
     doubleTapFullscreen(this);
+    watermark(this);
   }
 }
