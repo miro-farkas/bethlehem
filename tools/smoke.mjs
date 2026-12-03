@@ -115,7 +115,7 @@ try {
   if (after !== before) problems.push(`picture did not re-fit after a size change: ${before} -> ${after}`);
 
   // play button → chapter 1 with the intro line
-  await tap(560, 470);
+  await tap(810, 350);
   await waitScene('Story');
   // the recording must start right after the tap, past its slow fade-in
   const music = await js(`({ file: !!APP.music.source, from: +(APP.music.source?.loopStart ?? -1).toFixed(2), gain: +APP.music.master.gain.value.toFixed(3), ctx: APP.music.ctx.state })`);
@@ -178,7 +178,7 @@ try {
   await tap(80, 80);
   await waitScene('Title');
   await sleep(1000);
-  await tap(560, 470);
+  await tap(810, 350);
   await waitScene('Story');
   const ch = await js(`APP.game.scene.getScene('Story').ch`);
   if (ch !== 0) problems.push('replay from title started chapter ' + ch);

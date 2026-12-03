@@ -25,16 +25,16 @@ export class TitleScene extends Phaser.Scene {
     img(this, 270, 860, 'ovecka', 0.55, true);
     img(this, 1360, 872, 'ovecka', 0.55, true); // clear of the explore button
 
-    this.add.text(560, 190, TITLE, {
+    this.add.text(380, 290, TITLE, {
       fontFamily: FONT, fontSize: '110px', fontStyle: 'bold', color: '#ffe08a', stroke: '#3a2a6e', strokeThickness: 10,
       shadow: { offsetX: 0, offsetY: 6, color: '#000', blur: 12, fill: true },
     }).setOrigin(0.5);
-    this.add.text(560, 300, 'Pre všetky sovičky v škôlke\nvytvorila Alicka s rodinou', {
-      fontFamily: FONT, fontSize: '40px', fontStyle: 'bold', color: '#fff3c4', align: 'center', lineSpacing: 4,
+    this.add.text(380, 400, 'Pre všetky sovičky v škôlke\nvytvorila Alicka s rodinou', {
+      fontFamily: FONT, fontSize: '40px', fontStyle: 'bold', color: '#ffffff', align: 'center', lineSpacing: 4,
       stroke: '#3a2a6e', strokeThickness: 6, shadow: { offsetX: 0, offsetY: 3, color: '#000', blur: 8, fill: true },
     }).setOrigin(0.5);
 
-    const play = button(this, 'btn_play', 560, 470, () => {
+    const play = button(this, 'btn_play', 810, 350, () => {
       app().unlock();
       // on Android phones go fullscreen with the first tap, so the browser bars don't eat the picture
       if (/Android/i.test(navigator.userAgent) && fullscreen.supported() && !fullscreen.active()) fullscreen.enter();
