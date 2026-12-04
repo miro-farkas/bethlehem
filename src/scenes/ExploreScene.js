@@ -10,6 +10,7 @@ export class ExploreScene extends Phaser.Scene {
     this.cameras.main.fadeIn(400, 7, 13, 46);
     const s = buildNativity(this);
     const n = app().narrator;
+    app().track('explore');
     makeTappable(this, s, () => { this.lastTap = this.time.now; });
 
     // idle hint: sparkle a random figure every few seconds

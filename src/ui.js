@@ -155,17 +155,40 @@ export const fullscreen = {
 
 // Double tap (or double click) on an empty spot toggles fullscreen. Taps on
 // figures and buttons never count, so playing doesn't switch it by accident.
+// The second tap is acted on when the finger lifts: Safari (iPad) and Chrome
+// only allow fullscreen from a finished tap, not from a finger going down.
+// iPhone Safari has no fullscreen for web pages at all, so there the double
+// tap shows how to add the app to the home screen, which opens it fullscreen.
 export function doubleTapFullscreen(scene) {
-  if (!fullscreen.supported()) return;
-  let last = null;
-  scene.input.on('pointerdown', (p, over) => {
-    if (over.length) { last = null; return; }
-    const now = scene.time.now;
-    if (last && now - last.t < 350 && Math.hypot(p.x - last.x, p.y - last.y) < 60) {
+  if (!fullscreen.supported() && fullscreen.installed()) return;
+  let last = null, downOver = false;
+  scene.input.on('pointerdown', (p, over) => { downOver = over.length > 0; });
+  scene.input.on('pointerup', (p, over) => {
+    if (downOver || over.length) { last = null; return; }
+    const now = performance.now();
+    if (last && now - last.t < 400 && Math.hypot(p.x - last.x, p.y - last.y) < 60) {
       last = null;
-      fullscreen.toggle();
+      if (fullscreen.supported()) fullscreen.toggle();
+      else homeScreenHint();
     } else last = { t: now, x: p.x, y: p.y };
   });
+}
+
+// A short note for iPhone: Share, then Add to Home Screen. Tap closes it.
+function homeScreenHint() {
+  if (document.getElementById('hint')) return;
+  const el = document.createElement('div');
+  el.id = 'hint';
+  el.innerHTML = '<style>#hint b{color:#fff}</style><div>Celá obrazovka na iPhone:<br>ťukni na <b>⋯</b> alebo <b>Zdieľať</b> '
+    + '<svg viewBox="0 0 24 24" width="30" height="30" style="vertical-align:-6px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg><br>'
+    + 'a vyber <b>Pridať na plochu</b>.<br><small>Betlehem sa potom otvorí z plochy na celú obrazovku.</small></div>';
+  el.style.cssText = 'position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;'
+    + 'background:rgba(7,13,46,.82);color:#ffe08a;font:bold 24px "Trebuchet MS",sans-serif;text-align:center;line-height:1.5;padding:20px';
+  const close = () => el.remove();
+  el.addEventListener('pointerup', close);
+  setTimeout(close, 9000);
+  document.body.appendChild(el);
 }
 
 // Small copyright line in the bottom-right corner of every screen.

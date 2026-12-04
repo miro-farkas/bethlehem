@@ -5,6 +5,7 @@ import { BootScene } from './scenes/BootScene.js';
 import { TitleScene } from './scenes/TitleScene.js';
 import { StoryScene } from './scenes/StoryScene.js';
 import { ExploreScene } from './scenes/ExploreScene.js';
+import { track } from './stats.js';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -23,6 +24,7 @@ try { muted = localStorage.getItem('betlehem.muted') === '1'; } catch (e) { /* i
 
 window.APP = {
   game,
+  track,
   narrator: new Narrator(game),
   music: null,
   muted,

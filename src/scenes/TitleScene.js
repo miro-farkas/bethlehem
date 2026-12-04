@@ -36,6 +36,7 @@ export class TitleScene extends Phaser.Scene {
 
     const play = button(this, 'btn_play', 810, 350, () => {
       app().unlock();
+      app().track('story-start');
       // on Android phones go fullscreen with the first tap, so the browser bars don't eat the picture
       if (/Android/i.test(navigator.userAgent) && fullscreen.supported() && !fullscreen.active()) fullscreen.enter();
       fadeTo(this, 'Story', { ch: 0, intro: true });

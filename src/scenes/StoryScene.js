@@ -160,6 +160,7 @@ export class StoryScene extends Phaser.Scene {
     const chapter = CHAPTERS[this.ch];
     const hooks = chapter.build(this) || {};
     const last = this.ch === CHAPTERS.length - 1;
+    app().track(`chapter-${this.ch + 1}`);
 
     subtitles(this, 160);
     button(this, 'btn_home', 80, 80, () => fadeTo(this, 'Title'), 0.7);
